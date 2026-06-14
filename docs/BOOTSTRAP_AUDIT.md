@@ -145,3 +145,15 @@ Phase 2 pseudonym generation system is complete.
 - `backend/routes/auth.js` implements signup, login, and `/me` with safe user serialization.
 - Phase 2 tests cover pseudonym format, max length, no spaces, uniqueness checks, retry behavior, overflow collision handling, warning logging, and auth response privacy.
 - Full backend tests pass.
+
+## Phase 3 Completion Snapshot
+
+Phase 3 Proof of Experience system is complete.
+
+- `backend/services/poeEngine.js` implements ECS component scoring and validation.
+- `backend/routes/ratings.js` accepts PoE fields, computes ECS server-side, saves ratings, and writes ContributionPoE audit records.
+- Backward compatibility is preserved for minimal rating submissions without PoE fields.
+- Future and stale visit dates are rejected.
+- Client-provided ECS values are ignored.
+- Phase 3 tests cover formula correctness, endpoint validation, ContributionPoE creation, cooldown behavior, anonymous token issuance, and privacy boundaries.
+- Full backend tests pass.

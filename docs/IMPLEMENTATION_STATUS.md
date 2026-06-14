@@ -7,7 +7,7 @@ Task Phase 0 Audit
 
 ## Current Phase
 
-Phase 3: Proof of Experience Engine
+Phase 4: Trust Engine Integration
 
 ## Completed Tasks
 
@@ -49,21 +49,48 @@ Phase 3: Proof of Experience Engine
   - `npm.cmd test`
   - 21 tests passed
   - 0 schema warnings
+- Created Phase 3 files:
+  - `backend/services/poeEngine.js`
+  - `backend/routes/ratings.js`
+- Implemented ECS computation functions:
+  - `computeDateScore`
+  - `computeTimeScore`
+  - `computeRecallScore`
+  - `computeNarrativeScore`
+  - `computeECS`
+  - `validatePoEDates`
+- Implemented rating submission PoE integration:
+  - Accepts PoE fields.
+  - Validates visit date and visit time slot.
+  - Computes ECS server-side before save.
+  - Ignores client-provided ECS.
+  - Creates `ContributionPoE` audit document non-fatally after rating save.
+  - Returns ECS in the 201 response.
+  - Preserves no-PoE backward compatibility with ECS baseline `0.3`.
+- Added Phase 3 tests:
+  - `backend/tests/poeEngine.test.js`
+  - `backend/tests/ratings.integration.test.js`
+- Ran Phase 3 validation successfully:
+  - `npm.cmd run test:phase3`
+  - 14 tests passed
+- Ran full backend validation successfully after Phase 3:
+  - `npm.cmd test`
+  - 35 tests passed
+  - 0 schema warnings
 
 ## Pending Tasks
 
-- Phase 3 Task 3.1.1: Create `backend/services/poeEngine.js`.
-- Phase 3 Task 3.2.1: Update `POST /api/ratings` to accept PoE fields.
-- Phase 3 Task 3.2.2: Wire ECS computation into rating save.
-- Phase 3 Task 3.2.3: Create `ContributionPoE` after rating save.
-- Phase 3 Task 3.2.4: Include ECS in 201 response.
-- Add and run Phase 3 tests.
+- Phase 4 Task 4.1.1: Create/update `backend/utils/stiEngine.js` to pass ECS into TRS updates.
+- Phase 4 Task 4.2.1: Create `backend/services/reputationEngine.js`.
+- Phase 4 Task 4.2.2: Wire reputation update into `stiEngine.js`.
+- Add and run Phase 4 tests.
 
 ## Blockers
 
 - None for Phase 1.
 - None for Phase 2.
 - None for Phase 3.
+- None for Phase 4.
 
 ## Assumptions
 
@@ -76,7 +103,8 @@ Phase 3: Proof of Experience Engine
 - Phase 0: Complete
 - Phase 1: Complete
 - Phase 2: Complete
-- Phase 3: In progress
+- Phase 3: Complete
+- Phase 4: In progress
 
 ## Phase 2 Validation Notes
 
@@ -87,3 +115,14 @@ Phase 3: Proof of Experience Engine
 - Signup ignores user-provided pseudonym and uses `generatePseudonym()`.
 - Signup stores only a SHA-256 hash for `anonToken`.
 - Signup, login, and `/me` response tests verify no `email`, `name`, `password`, or `anonTokenHash` appears in the returned user object.
+
+## Phase 3 Validation Notes
+
+- `computeECS({})` returns the documented baseline `0.3`.
+- Full recent PoE returns high ECS.
+- Date, time, recall, and narrative score formulas are unit-tested.
+- Future and stale visit dates are rejected.
+- `POST /api/ratings` without PoE still succeeds.
+- Server-side ECS overrides any client-provided `ecs`.
+- `ContributionPoE` creation is verified and non-fatal on failure.
+- Rating responses do not expose protected fields, recall answers, or ECS breakdowns.

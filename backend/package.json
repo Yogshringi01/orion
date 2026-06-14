@@ -7,7 +7,8 @@
   "scripts": {
     "test": "jest --runInBand",
     "test:phase1": "jest --runInBand tests/phase1.models.test.js",
-    "test:phase2": "jest --runInBand tests/pseudonymGenerator.test.js tests/auth.integration.test.js"
+    "test:phase2": "jest --runInBand tests/pseudonymGenerator.test.js tests/auth.integration.test.js",
+    "test:phase3": "jest --runInBand tests/poeEngine.test.js tests/ratings.integration.test.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
