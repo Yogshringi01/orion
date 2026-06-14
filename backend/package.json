@@ -1,0 +1,27 @@
+{
+  "name": "shetrust-backend",
+  "version": "3.0.0",
+  "private": true,
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "test": "jest --runInBand",
+    "test:phase1": "jest --runInBand tests/phase1.models.test.js",
+    "test:phase2": "jest --runInBand tests/pseudonymGenerator.test.js tests/auth.integration.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.3.1",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.4.4",
+    "socket.io": "^4.8.3",
+    "uuid": "^10.0.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  }
+}

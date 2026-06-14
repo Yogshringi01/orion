@@ -1,0 +1,12 @@
+{
+  "name": "shetrust",
+  "version": "3.0.0",
+  "private": true,
+  "scripts": {
+    "test": "npm --prefix backend test"
+  },
+  "workspaces": [
+    "backend",
+    "frontend"
+  ]
+}

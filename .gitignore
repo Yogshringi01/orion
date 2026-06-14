@@ -1,0 +1,16 @@
+# SOURCE:
+# TRD 11
+# repo_map.md Root
+# Implementation Plan Phase 2
+# Task Phase 2 commit hygiene
+
+node_modules/
+backend/node_modules/
+frontend/node_modules/
+.env
+.env.*
+!.env.example
+coverage/
+dist/
+build/
+npm-debug.log*
