@@ -8,5 +8,8 @@
   "workspaces": [
     "backend",
     "frontend"
-  ]
+  ],
+  "dependencies": {
+    "mapbox-gl": "^3.24.1"
+  }
 }
