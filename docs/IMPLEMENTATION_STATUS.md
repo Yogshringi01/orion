@@ -7,7 +7,7 @@ Task Phase 0 Audit
 
 ## Current Phase
 
-Phase 4: Trust Engine Integration
+Phase 7: Frontend Integration (in progress)
 
 ## Completed Tasks
 
@@ -77,13 +77,122 @@ Phase 4: Trust Engine Integration
   - `npm.cmd test`
   - 35 tests passed
   - 0 schema warnings
+- Audited Phase 4 implementation state:
+  - Confirmed Phase 1-3 model, auth, and PoE code exists.
+  - Confirmed `backend/services/reputationEngine.js` already existed and matched the documented formula.
+  - Confirmed `backend/utils/stiEngine.js` was missing and required implementation.
+- Created Phase 4 STI/TRS orchestration:
+  - `backend/utils/stiEngine.js`
+- Implemented trust-weighted location STI recomputation:
+  - Uses included ratings only.
+  - Defaults missing contributor TRS to `0.5`.
+  - Preserves minimum 3 included ratings before publishing STI.
+  - Updates slot averages, category, rating count, and overall STI.
+  - Writes `STIHistory` snapshots non-fatally when STI is published.
+- Implemented ECS-aware TRS updates:
+  - Passes rating ECS into `updateUserTRS`.
+  - Updates rolling `avgECS`.
+  - Updates `ecsWeightedContributions`.
+  - Recomputes TRS with the existing ECS bonus model method.
+  - Treats missing consensus STI as non-penalizing for cold-start ratings.
+- Wired registered-user reputation updates:
+  - Links `UserTrust.userId` when a registered user submits a rating.
+  - Calls `reputationEngine.updateUserReputation()` for linked users.
+  - Keeps anonymous contributors from triggering reputation updates.
+  - Handles reputation update failure non-fatally.
+- Wired rating submission to trust orchestration:
+  - `backend/routes/ratings.js` schedules trust updates after successful rating save and PoE audit creation.
+- Added Phase 4 tests:
+  - `backend/tests/reputationEngine.test.js`
+  - `backend/tests/stiEngine.test.js`
+- Updated Phase 3 rating route tests to mock the new trust scheduler boundary.
+- Added backend test script:
+  - `npm.cmd --prefix backend run test:phase4`
+- Ran Phase 4 validation successfully:
+  - `npm.cmd --prefix backend run test:phase4`
+  - 9 tests passed
+- Ran full backend validation successfully after Phase 4:
+  - `npm.cmd test`
+  - 44 tests passed
+- Audited Phase 5 startup state:
+  - Confirmed Phase 4 code and tests exist by scoped inspection.
+  - Confirmed Phase 5 files were not yet started.
+  - Identified docs mismatch for admin SZCI refresh response: implementation_plan suggested awaiting fresh data, while ADR-005 and api_contracts require async scheduling.
+- Created Phase 5 SZCI files:
+  - `backend/services/sziDataFetcher.js`
+  - `backend/services/sziEngine.js`
+  - `backend/routes/szci.js`
+  - `backend/routes/locations.js`
+  - `backend/server.js`
+- Implemented SZCI data fetcher support:
+  - Overpass query builder and parser.
+  - Google Places fallback path.
+  - Haversine distance helper.
+  - Missing Google API key degrades to empty infrastructure data.
+- Implemented SZCI engine:
+  - Component distance scoring.
+  - `computeSZCIScore()`.
+  - `refreshSZCI()`.
+  - `scheduleRefresh()` non-blocking wrapper.
+  - `runScheduledRefresh()` stale-record batch processor.
+  - `computeCompositeScore()` with SZCI decay to zero at the community threshold.
+- Implemented Phase 5 routes:
+  - `GET /api/szci/:locationId`.
+  - `POST /api/szci/:locationId/refresh` as admin-only async scheduling.
+  - `GET /api/locations/:id` with `szci` appended or `null`.
+  - `GET /api/locations/:id/composite` with all four time slots.
+  - `POST /api/locations` triggers async SZCI refresh after creation.
+- Added environment documentation:
+  - `.env.example` with SZCI env vars.
+- Added Phase 5 tests:
+  - `backend/tests/sziEngine.test.js`
+  - `backend/tests/szci.integration.test.js`
+  - `backend/tests/locations.szci.integration.test.js`
+- Added backend test script:
+  - `npm.cmd --prefix backend run test:phase5`
+- Ran Phase 5 validation successfully:
+  - `npm.cmd --prefix backend run test:phase5`
+  - 15 tests passed
+- Implemented Phase 6 public profile read endpoint vertical slice:
+  - Created `backend/routes/profile.js`.
+  - Mounted `GET /api/profile/:pseudonym` in `backend/server.js`.
+  - Response uses `User.toPublicProfile()` and returns only documented public fields.
+  - Returns `reputationLevelLabel` and `memberSince`.
+  - Returns 404 for unknown pseudonyms.
+  - Requires no authentication.
+  - Added `backend/tests/profile.integration.test.js`.
+  - Added backend test script `npm.cmd --prefix backend run test:profile`.
+- Ran profile endpoint validation successfully:
+  - `npm.cmd --prefix backend run test:profile`
+  - 3 tests passed
+- Implemented Phase 6 location heatmap completion slice:
+  - Added `GET /api/locations/heatmap`.
+  - Supports `slot` and `city` query parameters.
+  - Returns community STI/category when available.
+  - Returns SZCI-only/no-community locations with `sti: null` and `category: null`.
+  - Preserves public response envelope and does not expose user data.
+- Ran heatmap endpoint validation successfully:
+  - `npm.cmd --prefix backend test -- tests/locations.szci.integration.test.js`
+  - 5 tests passed
+- Implemented Phase 7 frontend API utility slice:
+  - Created `frontend/src/utils/api.js`.
+  - Added native fetch API client with existing auth/anon token storage conventions.
+  - Added `getSZCI(locationId)`.
+  - Added `getCompositeScore(locationId)`.
+  - Added `getProfile(username)`.
+  - Added `submitRating(ratingData)` thin helper so PoE fields pass through unchanged.
+- Ran lightweight frontend utility validation:
+  - `Get-Content -Raw -LiteralPath 'frontend/src/utils/api.js' | node --input-type=module --check`
+  - Syntax check passed
 
 ## Pending Tasks
 
-- Phase 4 Task 4.1.1: Create/update `backend/utils/stiEngine.js` to pass ECS into TRS updates.
-- Phase 4 Task 4.2.1: Create `backend/services/reputationEngine.js`.
-- Phase 4 Task 4.2.2: Wire reputation update into `stiEngine.js`.
-- Add and run Phase 4 tests.
+- Remaining Phase 7 scope:
+  - `frontend/src/utils/poeHelpers.js`.
+  - Phase 7 components: ConfidenceMeter, RecallQuestion, PoEForm, SZCIBadge, PublicProfile.
+  - Phase 7 modified views/forms: contribution flow, map SZCI-only state, location composite display.
+  - Phase 7 profile page and route.
+  - Frontend package/build/test scaffolding still not started.
 
 ## Blockers
 
@@ -91,6 +200,7 @@ Phase 4: Trust Engine Integration
 - None for Phase 2.
 - None for Phase 3.
 - None for Phase 4.
+- None for Phase 5.
 
 ## Assumptions
 
@@ -104,7 +214,10 @@ Phase 4: Trust Engine Integration
 - Phase 1: Complete
 - Phase 2: Complete
 - Phase 3: Complete
-- Phase 4: In progress
+- Phase 4: Complete
+- Phase 5: Complete
+- Phase 6: Complete (public profile read endpoint and heatmap/SZCI-only state complete)
+- Phase 7: In Progress (frontend API utility slice complete)
 
 ## Phase 2 Validation Notes
 
@@ -126,3 +239,81 @@ Phase 4: Trust Engine Integration
 - Server-side ECS overrides any client-provided `ecs`.
 - `ContributionPoE` creation is verified and non-fatal on failure.
 - Rating responses do not expose protected fields, recall answers, or ECS breakdowns.
+
+## Phase 4 Validation Notes
+
+- `updateLocationSTI()` computes trust-weighted STI from `Rating` factors and `UserTrust.trs`.
+- Ratings from flagged users are excluded through the existing `isIncluded` filter.
+- Slots with fewer than 3 included ratings remain `sti: null` and `category: 'unrated'`.
+- `updateUserTRS()` updates consensus counters, rolling `avgECS`, `ecsWeightedContributions`, TRS, and flagging state.
+- Missing consensus STI is treated as non-penalizing so cold-start contributors are not flagged before a community baseline exists.
+- Registered contributors trigger reputation recomputation when `userTrust.userId` is linked.
+- Anonymous contributors update trust but do not update reputation.
+- Reputation formula and level boundaries are covered by tests.
+
+## Phase 5 Validation Notes
+
+- `computeSZCIScore()` implements documented distance scoring and excludes null components from averages.
+- Composite scoring returns `szci_only` with no community category when no community STI exists.
+- SZCI weight is `0` at the documented community threshold of 10.
+- `GET /api/szci/:locationId` returns infrastructure labels and no PII.
+- Missing SZCI data returns 404 from `/api/szci/:locationId`.
+- Admin refresh route schedules `scheduleRefresh()` and returns immediately per ADR-005.
+- `GET /api/locations/:id` includes `szci` data or `null`.
+- `GET /api/locations/:id/composite` returns all four time-slot scores.
+
+## Phase 6 Profile Endpoint Validation Notes
+
+- `GET /api/profile/:pseudonym` returns exactly: `pseudonym`, `reputationLevel`, `reputationLevelLabel`, `contributionCount`, `memberSince`.
+- The profile response excludes private and protected fields including `email`, `name`, `password`, `anonTokenHash`, `pushSubscription`, `_id`, and raw `reputationScore`.
+- Missing pseudonyms return 404 with `Contributor not found`.
+- The endpoint is public and does not require auth.
+
+## Phase 6 Heatmap Endpoint Validation Notes
+
+- `GET /api/locations/heatmap` is registered before parameterized location routes.
+- The endpoint returns public map fields for the requested city and time slot.
+- Community-scored locations retain STI category values.
+- SZCI-only/no-community locations return `sti: null` and `category: null` for neutral infrastructure marker rendering.
+- Invalid slot values return 400.
+
+## Latest Session Checkpoint
+
+### Latest Completed Work
+
+- Verified Phase 0 through Phase 5 as complete in status docs.
+- Completed Phase 6 public profile read endpoint vertical slice only.
+- Completed Phase 6 heatmap/SZCI-only state endpoint vertical slice.
+
+### Recent Changes
+
+- `backend/routes/profile.js` added for `GET /api/profile/:pseudonym`.
+- `backend/server.js` mounted `/api/profile`.
+- `backend/tests/profile.integration.test.js` added.
+- `backend/package.json` added `test:profile`.
+- `backend/routes/locations.js` added `GET /api/locations/heatmap`.
+- `backend/tests/locations.szci.integration.test.js` added heatmap/SZCI-only coverage.
+- `docs/IMPLEMENTATION_STATUS.md` updated with Phase 6 completion notes.
+
+### Tests Snapshot
+
+- Last executed targeted test: `npm.cmd --prefix backend run test:profile`.
+- Result: 1 suite passed, 3 tests passed.
+- Last executed heatmap targeted test: `npm.cmd --prefix backend test -- tests/locations.szci.integration.test.js`.
+- Result: 1 suite passed, 5 tests passed.
+- Full backend suite intentionally skipped to preserve credits.
+
+### Current Position
+
+- Active phase: Phase 7 in progress.
+- Next recommended feature: `frontend/src/utils/poeHelpers.js`.
+- Documentation decision: admin SZCI refresh follows ADR-005/API contracts and schedules async refresh rather than awaiting fresh data.
+- Unresolved TODOs: frontend package/build/test scaffolding not started; remaining Phase 7 components/pages not started; Phase 8 migrations not started.
+
+### Resume Instructions
+
+- Inspect only Phase 7 docs in `md/implementation_plan.md`, `md/tasks.md`, `md/api_contracts.md`, and this status doc.
+- Inspect `frontend/src/utils/api.js` and `frontend/src/utils/poeHelpers.js` before changing frontend utilities.
+- Continue with one small Phase 7 vertical slice; recommended next slice is `poeHelpers.js`.
+- Run only targeted tests or lightweight validation for the touched frontend utility.
+- Preserve existing privacy rules and response envelopes.

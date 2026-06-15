@@ -11,6 +11,7 @@ const Location = require('../models/Location');
 const ContributionPoE = require('../models/ContributionPoE');
 const { authMiddleware } = require('../middleware/auth');
 const { computeECS, validatePoEDates } = require('../services/poeEngine');
+const { scheduleRatingTrustUpdate } = require('../utils/stiEngine');
 
 const router = express.Router();
 const VALID_TIME_SLOTS = ['morning', 'afternoon', 'evening', 'night'];
@@ -159,6 +160,8 @@ router.post('/', authMiddleware, async (req, res) => {
         error: error.message
       });
     }
+
+    scheduleRatingTrustUpdate(rating, req.userId || null);
 
     return res.status(201).json({
       success: true,

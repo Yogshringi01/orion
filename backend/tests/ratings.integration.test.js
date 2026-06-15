@@ -9,6 +9,12 @@ const mongoose = require('mongoose');
 const Rating = require('../models/Rating');
 const Location = require('../models/Location');
 const ContributionPoE = require('../models/ContributionPoE');
+
+jest.mock('../utils/stiEngine', () => ({
+  scheduleRatingTrustUpdate: jest.fn()
+}));
+
+const { scheduleRatingTrustUpdate } = require('../utils/stiEngine');
 const ratingsRouter = require('../routes/ratings');
 
 function createApp() {
@@ -62,6 +68,7 @@ describe('ratings route PoE integration', () => {
   });
 
   beforeEach(() => {
+    scheduleRatingTrustUpdate.mockClear();
     jest.spyOn(Date, 'now').mockReturnValue(new Date('2026-06-14T12:00:00.000Z').getTime());
     jest.spyOn(Location, 'findById').mockResolvedValue({
       _id: locationId,
@@ -112,6 +119,10 @@ describe('ratings route PoE integration', () => {
     expect(response.body.data.isNewToken).toBe(true);
     expect(ContributionPoE.create).toHaveBeenCalledWith(
       expect.objectContaining({ ecs: 0.3 })
+    );
+    expect(scheduleRatingTrustUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({ ecs: 0.3 }),
+      null
     );
     expectNoPrivateFields(response.body);
   });

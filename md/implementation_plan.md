@@ -7,6 +7,58 @@
 
 ---
 
+## Active Execution Tracker
+
+### Current Phase
+Phase 7: Frontend Utilities and API Client
+
+### Phase Objective
+Start frontend integration with isolated utility/API support for the completed backend surfaces.
+
+### Requirements Checklist
+- [x] Create `frontend/src/utils/api.js`
+- [x] Add `getSZCI(locationId)`
+- [x] Add `getCompositeScore(locationId)`
+- [x] Add `getProfile(username)`
+- [x] Preserve rating submission pass-through for `visitDate`, `visitTimeSlot`, and `recallAnswers`
+- [ ] Create `frontend/src/utils/poeHelpers.js`
+
+### Files To Modify
+- `docs/IMPLEMENTATION_STATUS.md`
+- `md/implementation_plan.md`
+
+### Files To Create
+- `frontend/src/utils/api.js`
+- `frontend/src/utils/poeHelpers.js`
+
+### Dependencies
+- Phases 2-6 backend APIs are complete.
+- No frontend package/build/test scaffolding exists yet.
+
+### Tests Required
+- Lightweight syntax validation for utility files until frontend test scaffolding exists.
+
+### Completion Criteria
+- [x] API client utility exports documented wrappers
+- [x] Rating helper supports PoE payload pass-through
+- [x] Lightweight validation passes
+- [x] Documentation updated
+- [x] `docs/IMPLEMENTATION_STATUS.md` updated
+
+### Implementation Status
+IN PROGRESS
+
+### Blockers
+No frontend package/build/test scaffold exists yet; utility-only slices can proceed with lightweight validation.
+
+### Notes
+ADR-005 and `api_contracts.md` require the admin refresh endpoint to schedule refresh and respond immediately. This overrides lower Phase 5 wording that suggested awaiting `refreshSZCI()` in the route handler.
+
+### Next Phase
+Phase 7 continuation: `frontend/src/utils/poeHelpers.js`.
+
+---
+
 ## Phase 0: Repository Audit
 
 ### Goal
