@@ -125,6 +125,29 @@ describe('auth route pseudonym integration', () => {
     expectNoPrivateFields(response.body.user);
   });
 
+  test('signup returns 409 for duplicate email', async () => {
+    User.findOne.mockResolvedValue({
+      _id: new mongoose.Types.ObjectId(),
+      email: 'priya@example.com'
+    });
+
+    const response = await request(serverInfo, '/api/auth/signup', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: 'Priya Sharma',
+        email: 'priya@example.com',
+        password: 'secret123'
+      })
+    });
+
+    expect(response.status).toBe(409);
+    expect(response.body).toEqual({
+      success: false,
+      data: null,
+      error: 'Email already registered'
+    });
+  });
+
   test('login validates credentials, includes pseudonym, and hides private fields', async () => {
     const user = new User({
       _id: new mongoose.Types.ObjectId(),

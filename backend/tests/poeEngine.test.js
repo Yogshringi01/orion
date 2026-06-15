@@ -63,6 +63,12 @@ describe('poeEngine', () => {
     expect(computeDateScore(new Date(NOW - 300 * 86400000))).toBe(0.2);
   });
 
+  test('date score decay matches 0, 8, and 91 day checkpoints', () => {
+    expect(computeDateScore(new Date(NOW))).toBe(1);
+    expect(computeDateScore(new Date(NOW - 8 * 86400000))).toBe(0.8);
+    expect(computeDateScore(new Date(NOW - 91 * 86400000))).toBe(0.4);
+  });
+
   test('time score handles exact, adjacent, non-adjacent, and missing slots', () => {
     expect(computeTimeScore('evening', 'evening')).toBe(1);
     expect(computeTimeScore('afternoon', 'evening')).toBe(0.5);
