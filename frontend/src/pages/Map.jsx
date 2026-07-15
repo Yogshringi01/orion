@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import mapboxgl from 'mapbox-gl';
+import { io } from 'socket.io-client';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { api, getCompositeScore } from '../utils/api';
 import { TIME_SLOTS, getTimeSlotFromDate } from '../utils/poeHelpers';
@@ -8,6 +9,7 @@ import { TIME_SLOTS, getTimeSlotFromDate } from '../utils/poeHelpers';
 const DEFAULT_CITY = 'Bengaluru';
 const DEFAULT_CENTER = [77.5946, 12.9716];
 const MAPBOX_STYLE_URL = 'mapbox://styles/mapbox/light-v11';
+const SOCKET_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/api\/?$/, '');
 
 const styles = {
   page: {
@@ -695,6 +697,54 @@ export default function Map() {
       active = false;
     };
   }, [city, timeSlot]);
+
+  useEffect(() => {
+    const socket = io(SOCKET_URL, {
+      transports: ['websocket', 'polling']
+    });
+
+    socket.on('heatmap-update', update => {
+      if (!update || update.timeSlot !== timeSlot) {
+        return;
+      }
+
+      setLocations(current =>
+        current.map(location => {
+          if (String(location._id) !== String(update.locationId)) {
+            return location;
+          }
+
+          return {
+            ...location,
+            sti: update.sti,
+            category: update.category,
+            ratingCount: update.ratingCount,
+            dataSource: update.sti == null ? location.dataSource : 'community_only',
+            composite: location.composite
+              ? {
+                  ...location.composite,
+                  timeSlots: (location.composite.timeSlots || []).map(slot =>
+                    slot.slot === update.timeSlot
+                      ? {
+                          ...slot,
+                          communitySTI: update.sti,
+                          communityCount: update.ratingCount,
+                          compositeCategory: update.category,
+                          dataSource: 'community_only'
+                        }
+                      : slot
+                  )
+                }
+              : location.composite
+          };
+        })
+      );
+    });
+
+    return () => {
+      socket.disconnect();
+    };
+  }, [timeSlot]);
 
   const markerModels = useMemo(
     () => buildMarkerModels(locations, timeSlot),

@@ -6,11 +6,13 @@
 require('dotenv').config();
 
 const express = require('express');
+const http = require('http');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const { runScheduledRefresh } = require('./services/sziEngine');
+const { initSocket } = require('./socket');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -38,7 +40,10 @@ async function start() {
   }
 
   await mongoose.connect(MONGO_URI);
-  app.listen(PORT, () => {
+  const server = http.createServer(app);
+  initSocket(server, FRONTEND_URL);
+
+  server.listen(PORT, () => {
     console.log(`SheTrust backend listening on port ${PORT}`);
   });
 

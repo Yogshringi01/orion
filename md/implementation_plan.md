@@ -991,6 +991,16 @@ SZCI_REFRESH_HOURS=48
 SZCI_COMMUNITY_THRESHOLD=10
 ```
 
+### Development Runtime Seed
+
+For development-only runtime validation, use:
+
+```bash
+npm.cmd --prefix backend run seed:dev
+```
+
+This runs `backend/utils/seed.js`, which refuses `NODE_ENV=production`, upserts representative Bengaluru locations, manual SZCI records, development users, PoE-backed ratings, ContributionPoE records, and recomputes STI/TRS/reputation through existing services.
+
 ### Monitoring Checklist
 - [ ] Backend health: GET /api/health → 200
 - [ ] SZCI: at least 1 LocationSZCI document has non-null szcScore within 10 minutes of deploy

@@ -317,3 +317,99 @@ Phase 7: Frontend Integration (in progress)
 - Continue with one small Phase 7 vertical slice; recommended next slice is `poeHelpers.js`.
 - Run only targeted tests or lightweight validation for the touched frontend utility.
 - Preserve existing privacy rules and response envelopes.
+
+## Latest Phase 10 Runtime Checkpoint
+
+### Current Position
+
+- User handoff reports backend complete through Phase 9 and frontend Phase 7 complete.
+- Repository status documentation above is stale and still lists Phase 7 in progress.
+- Current active work is Phase 10: deployment and runtime validation.
+
+### Recent Changes
+
+- Restored missing frontend workspace bootstrap files:
+  - `frontend/package.json`
+  - `frontend/vite.config.js`
+  - `frontend/index.html`
+  - `frontend/src/main.jsx`
+- Ran `npm.cmd install`, updating `package-lock.json` for the frontend workspace.
+- Added local ignored backend runtime config at `backend/.env` from documented development defaults.
+
+### Validation Snapshot
+
+- Frontend build command passed:
+  - `npm.cmd --workspace frontend run build`
+- Backend startup is still blocked by MongoDB connectivity:
+  - `node server.js` with local Mongo URI failed with `connect ECONNREFUSED 127.0.0.1:27017`
+- Follow-up MongoDB availability checks found no local `mongod` command, no MongoDB Windows service, no Docker, no Podman, and port `27017` remains closed.
+- Atlas connection string was added to ignored local `backend/.env` and validated successfully.
+- Backend runtime health passed against Atlas:
+  - `GET /api/health` returned `status: ok`, `version: 3.0.0`
+- Read-only endpoint smoke check passed for heatmap routing:
+  - `GET /api/locations/heatmap?slot=morning&city=Bengaluru` returned success with 0 records.
+- Direct Atlas collection counts show an empty project database:
+  - locations: 0
+  - users: 0
+  - ratings: 0
+  - locationSZCI: 0
+- Frontend dev server served `/` successfully with HTTP 200.
+- Documented seeding check found no implemented seed/bootstrap mechanism; only `backend/utils/seed.js` was listed as a seed update target.
+- Implemented development-only seed mechanism:
+  - `backend/utils/seed.js`
+  - `npm.cmd --prefix backend run seed:dev`
+- Development seed executed successfully against configured Atlas database:
+  - locations: 4
+  - users: 3
+  - ratings: 6
+  - locationSZCI: 4
+- Post-seed read-only smoke checks passed:
+  - `GET /api/health`
+  - `GET /api/locations/heatmap?slot=evening&city=Bengaluru`
+  - `GET /api/locations/:id`
+  - `GET /api/locations/:id/composite`
+  - `GET /api/szci/:locationId`
+  - `GET /api/profile/AnchorTrail21`
+- Contribution submission smoke check passed against seeded data:
+  - `POST /api/ratings` returned 201
+  - response included `ecs: 0.93`
+  - anonymous `X-Auth-Token` header was issued
+  - composite endpoint still returned 4 slots after submission
+  - validation rating was processed through existing trust update logic
+- Frontend production build passed:
+  - `npm.cmd --workspace frontend run build`
+- Frontend local runtime route smoke checks passed through Vite:
+  - `/`
+  - `/map`
+  - `/contribute`
+  - `/location/6a56166fa687720c8d69e698`
+  - `/profile/AnchorTrail21`
+- Final Atlas development data counts:
+  - locations: 4
+  - users: 3
+  - ratings: 7
+  - locationSZCI: 4
+- Deployment readiness audit caveats found during Phase 10 were resolved:
+  - Documented Socket.io runtime was missing and has now been implemented.
+  - Full backend suite has now been run after the final runtime changes.
+- Socket.io readiness gap resolved:
+  - `backend/socket.js` added.
+  - `backend/server.js` initializes Socket.io on the HTTP server.
+  - `backend/utils/stiEngine.js` emits `heatmap-update` after STI recomputation.
+  - `frontend/src/pages/Map.jsx` listens for `heatmap-update` and updates marker state for the active slot.
+- Final validation after Socket.io work:
+  - `npm.cmd --workspace frontend run build` passed.
+  - `npm.cmd --prefix backend run test:phase4` passed: 2 suites, 9 tests.
+  - Direct Socket.io runtime event test passed.
+  - Full backend suite passed: 11 suites, 63 tests.
+
+### Remaining Phase 10 Scope
+
+- Deployment readiness items complete for local/Atlas validation.
+
+### Resume Instructions
+
+- Do not rebuild completed phases or frontend features.
+- Inspect only Phase 10 runtime/config files unless validation exposes a specific issue.
+- Use `npm.cmd --prefix backend run seed:dev` to recreate deterministic development data if needed.
+- Phase 10 local/Atlas validation is complete; next session should only proceed to deployment packaging or external hosting setup if requested.

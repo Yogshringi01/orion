@@ -9,6 +9,7 @@ const Location = require('../models/Location');
 const UserTrust = require('../models/UserTrust');
 const STIHistory = require('../models/STIHistory');
 const reputationEngine = require('../services/reputationEngine');
+const { emitHeatmapUpdate } = require('../socket');
 
 const MIN_RATINGS_FOR_STI = 3;
 const BASELINE_TRS = 0.5;
@@ -160,6 +161,23 @@ async function updateLocationSTI(locationId, timeSlot) {
     });
   } catch (error) {
     console.error('STIHistory creation failed', {
+      locationId: locationId && locationId.toString(),
+      timeSlot,
+      error: error.message
+    });
+  }
+
+  try {
+    emitHeatmapUpdate({
+      locationId: location._id,
+      timeSlot,
+      sti: slot.sti,
+      category: slot.category,
+      ratingCount: slot.ratingCount,
+      location: location.location
+    });
+  } catch (error) {
+    console.error('Socket heatmap update failed', {
       locationId: locationId && locationId.toString(),
       timeSlot,
       error: error.message
